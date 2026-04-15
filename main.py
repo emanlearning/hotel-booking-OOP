@@ -1,6 +1,5 @@
 import pandas as pd
 
-
 df = pd.read_csv("hotels.csv", dtype={"id":str})
 df_card = pd.read_csv("cards.csv", dtype=str).to_dict("records")
 df_card_security = pd.read_csv("card-security.csv", dtype=str)
@@ -24,6 +23,10 @@ class Hotel:
             return True
         else:
             return False
+
+class SpaHotel(Hotel):
+    def spa_booking(self):
+        pass
 
 
 class ReservationTicket:
@@ -63,19 +66,40 @@ class CreditCardSecurity(CreditCard):
             return False
 
 
+class SpaReservation:
+    def __init__(self, customer_name, hotel_object):
+        self.customer_name = customer_name
+        self.hotel = hotel_object
+
+    def reserve(self):
+        content = f"""
+        Thank you for your SPA reservation!
+        Here is your SPA booking details:
+        Name: {self.customer_name}
+        Hotel name: {self.hotel.name}
+        """
+        return content
+
+
 print(df)
 hotel_ID = input("Enter the id of the Hotel: ")
-hotel = Hotel(hotel_ID)
+hotel = SpaHotel(hotel_ID)
 
 if hotel.available():
     credit_card = CreditCardSecurity(number="1234")
     if credit_card.validate(expiration="12/26", cvc="123", holder="JOHN SMITH"):
-        # input("Enter your Credit card pin: ")
+        input("Enter your Credit card pin: ")
         if credit_card.authentication(given_password="mypass"):
             hotel.book()
             name = input("Enter your name: ")
             reservationTicket = ReservationTicket(customer_name=name, hotel_object=hotel)
             print(reservationTicket.generate())
+            spa = input("Do you want to bool a spa reservation? ")
+            if spa == "yes":
+                hotel.spa_booking()
+                spa_reservation = SpaReservation(customer_name=name, hotel_object=hotel)
+                print(spa_reservation.reserve())
+
         else:
             print("pin was wrong")
     else:
