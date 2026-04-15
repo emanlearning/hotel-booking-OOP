@@ -1,7 +1,10 @@
+from operator import truediv
+
 import pandas as pd
 
 
 df = pd.read_csv("hotels.csv", dtype={"id":str})
+df_card = pd.read_csv("cards.csv", dtype=str).to_dict("records")
 
 
 class Hotel:
@@ -38,15 +41,31 @@ class ReservationTicket:
         """
         return content
 
+class CreditCard:
+    def __init__(self, number):
+        self.number = number
+
+    def validate(self, expiration, cvc, holder):
+        card_data = {"number": self.number, "expiration": expiration,
+                     "cvc": cvc, "holder": holder}
+        if card_data in df_card:
+            return True
+        else:
+            return False
+
 
 print(df)
 hotel_ID = input("Enter the id of the Hotel: ")
 hotel = Hotel(hotel_ID)
 
 if hotel.available():
-    hotel.book()
-    name = input("Enter your name: ")
-    reservationTicket = ReservationTicket(customer_name=name, hotel_object=hotel)
-    print(reservationTicket.generate())
+    credit_card = CreditCard(number="1234")
+    if credit_card.validate(expiration="12/26", cvc="123", holder="JOHN SMITH"):
+        hotel.book()
+        name = input("Enter your name: ")
+        reservationTicket = ReservationTicket(customer_name=name, hotel_object=hotel)
+        print(reservationTicket.generate())
+    else:
+        print("sorry the payment had some problem")
 else:
     print("sorry the hotel is not free")
