@@ -1,10 +1,9 @@
-from operator import truediv
-
 import pandas as pd
 
 
 df = pd.read_csv("hotels.csv", dtype={"id":str})
 df_card = pd.read_csv("cards.csv", dtype=str).to_dict("records")
+df_card_security = pd.read_csv("card-security.csv", dtype=str)
 
 
 class Hotel:
@@ -41,6 +40,7 @@ class ReservationTicket:
         """
         return content
 
+
 class CreditCard:
     def __init__(self, number):
         self.number = number
@@ -54,18 +54,31 @@ class CreditCard:
             return False
 
 
+class CreditCardSecurity(CreditCard):
+    def authentication(self, given_password):
+        password = df_card_security.loc[df_card_security["number"] == self.number, "password"].squeeze()
+        if password == given_password:
+            return True
+        else:
+            return False
+
+
 print(df)
 hotel_ID = input("Enter the id of the Hotel: ")
 hotel = Hotel(hotel_ID)
 
 if hotel.available():
-    credit_card = CreditCard(number="1234")
+    credit_card = CreditCardSecurity(number="1234")
     if credit_card.validate(expiration="12/26", cvc="123", holder="JOHN SMITH"):
-        hotel.book()
-        name = input("Enter your name: ")
-        reservationTicket = ReservationTicket(customer_name=name, hotel_object=hotel)
-        print(reservationTicket.generate())
+        # input("Enter your Credit card pin: ")
+        if credit_card.authentication(given_password="mypass"):
+            hotel.book()
+            name = input("Enter your name: ")
+            reservationTicket = ReservationTicket(customer_name=name, hotel_object=hotel)
+            print(reservationTicket.generate())
+        else:
+            print("pin was wrong")
     else:
-        print("sorry the payment had some problem")
+        print("the payment had some problem")
 else:
-    print("sorry the hotel is not free")
+    print("the hotel is not free")
